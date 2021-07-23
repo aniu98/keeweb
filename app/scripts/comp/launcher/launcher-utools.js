@@ -3,6 +3,7 @@ import { StartProfiler } from 'comp/app/start-profiler';
 import { Locale } from 'util/locale';
 import { Logger } from 'util/logger';
 import { noop } from 'util/fn';
+import { GeneratorView } from 'views/generator-view';
 
 const logger = new Logger('launcher');
 
@@ -12,6 +13,7 @@ const Launcher = {
     autoTypeSupported: true,
     thirdPartyStoragesSupported: true,
     clipboardSupported: true,
+    canMini: false,
     req(req) {
         return window.require(req);
     },
@@ -252,6 +254,32 @@ Window.prototype.getHost = () => {
 };
 
 window.utools.onPluginEnter(({ code, type, payload, optional }) => {
+    if (code === 'generate') {
+        Launcher.canMini = true;
+        const generator = new GeneratorView({
+            copy: true,
+            noTemplateEditor: false,
+            pos: {
+                left: '50vw',
+                top: '50vh',
+                transform: 'translate(-50%, -50%)'
+            }
+        });
+        document.querySelector('.app').style = 'display:none';
+        generator.render();
+        generator.once('remove', () => {
+            document.querySelector('.app').style = '';
+        });
+        generator.once('result', () => {
+            if (Launcher.canMini) {
+                Launcher.minimizeApp();
+            }
+        });
+        return;
+    }
+    Launcher.canMini = false;
+    document.body.click();
+    document.querySelector('.app').style = '';
     if (code === 'keepass') {
         window.utools.setSubInput((val) => {
             if (val) {
