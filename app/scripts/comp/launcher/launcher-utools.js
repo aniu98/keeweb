@@ -254,6 +254,7 @@ Window.prototype.getHost = () => {
 };
 
 window.utools.onPluginEnter(({ code, type, payload, optional }) => {
+    const inputEl = document.querySelector('.open__pass-input');
     if (code === 'generate') {
         Launcher.canMini = true;
         const generator = new GeneratorView({
@@ -281,16 +282,19 @@ window.utools.onPluginEnter(({ code, type, payload, optional }) => {
     document.body.click();
     document.querySelector('.app').style = '';
     if (code === 'keepass') {
-        window.utools.setSubInput((val) => {
-            if (val) {
-                document.querySelector('.list__search-field').value = val.text;
-                Events.emit('add-filter', { text: val.text });
+        // 只有输入框不存在时才激活搜索
+        if (inputEl == null) {
+            window.utools.setSubInput((val) => {
+                if (val) {
+                    document.querySelector('.list__search-field').value = val.text;
+                    Events.emit('add-filter', { text: val.text });
+                }
+            }, 'search');
+            const host = window.getHost();
+            if (host) {
+                window.utools.setSubInputValue(host);
+                window.utools.subInputSelect();
             }
-        }, 'search');
-        const host = window.getHost();
-        if (host) {
-            window.utools.setSubInputValue(host);
-            window.utools.subInputSelect();
         }
     } else if (code === 'fill') {
         Window.prototype.activeApp = '';
@@ -299,10 +303,12 @@ window.utools.onPluginEnter(({ code, type, payload, optional }) => {
         }
         Events.emit('auto-type');
     }
+    Events.emit('main-window-focus');
 });
 Events.on('app-ready', () =>
     setTimeout(() => {
         Launcher.checkOpenFiles();
+        Events.emit('main-window-focus');
     }, 0)
 );
 export { Launcher };
