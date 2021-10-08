@@ -5,7 +5,7 @@
 	"homepage": "https://github.com/qinyongliang/",
 	"preload": "preload.js",
 	"main": "dist/index.html",
-	"version": "0.5.5",
+	"version": "0.5.6",
 	"logo": "keepass.png",
 	"features": [
 		{
@@ -21,6 +21,7 @@
 			"code": "fill",
 			"explain": "自动填充",
 			"cmds": [
+				"自动填充",
 				{
 					"type": "window",
 					"label": "自动填充"
