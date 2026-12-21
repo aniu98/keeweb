@@ -24,12 +24,24 @@
 
 $fa-glyph-counter: 61440; // 0xf000
 
+$fa-hex-digits: '0' '1' '2' '3' '4' '5' '6' '7' '8' '9' 'a' 'b' 'c' 'd' 'e' 'f';
+
+@function fa-char-to-hex($char-code) {
+    $hex: '';
+
+    @while $char-code > 0 {
+        $digit: $char-code % 16;
+        $hex: nth($fa-hex-digits, $digit + 1) + $hex;
+        $char-code: floor($char-code * 0.0625);
+    }
+
+    @return $hex;
+}
+
 @function next-fa-glyph() {
     $fa-glyph-counter: $fa-glyph-counter + 1 !global;
 
-    $lo-part: $fa-glyph-counter % 256;
-    $hi-part: ($fa-glyph-counter - $lo-part) / 256;
-    $hex-num-str: str-slice(#{rgb($hi-part, $lo-part, 1)}, 2, 5);
+    $hex-num-str: fa-char-to-hex($fa-glyph-counter);
 
     $glyph: unquote('"\\#{$hex-num-str}"');
 

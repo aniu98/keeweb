@@ -8,7 +8,7 @@ import { GeneratorView } from 'views/generator-view';
 const logger = new Logger('launcher');
 
 const Launcher = {
-    name: 'utools',
+    name: 'ztools',
     version: '1.0',
     autoTypeSupported: true,
     thirdPartyStoragesSupported: true,
@@ -18,22 +18,22 @@ const Launcher = {
         return window.require(req);
     },
     platform() {
-        return 'utools';
+        return 'ztools';
     },
     openLink(href) {
         if (/^(http|https|ftp|sftp|mailto):/i.test(href)) {
-            window.utools.shellOpenExternal(href);
+            window.ztools.shellOpenExternal(href);
         }
     },
     devTools: true,
     openDevTools() {},
     getSaveFileName(defaultPath, callback) {
         if (defaultPath) {
-            const homePath = window.utools.getPath('desktop');
+            const homePath = window.ztools.getPath('desktop');
             defaultPath = this.joinPath(homePath, defaultPath);
         }
         callback(
-            window.utools.showSaveDialog({
+            window.ztools.showSaveDialog({
                 title: Locale.launcherSave,
                 defaultPath,
                 filters: [{ name: Locale.launcherFileFilter, extensions: ['kdbx'] }]
@@ -42,19 +42,26 @@ const Launcher = {
     },
     getUserDataPath(fileName) {
         if (!this.userDataPath) {
-            this.userDataPath = window.utools.getPath('userData');
+            this.userDataPath = window.ztools.getPath('userData');
         }
         return this.joinPath(this.userDataPath, fileName || '');
     },
     getTempPath(fileName) {
-        return this.joinPath(window.utools.getPath('temp'), fileName || '');
+        return this.joinPath(window.ztools.getPath('temp'), fileName || '');
     },
     getDocumentsPath(fileName) {
-        return this.joinPath(window.utools.getPath('documents'), fileName || '');
+        return this.joinPath(window.ztools.getPath('documents'), fileName || '');
     },
     getAppPath(fileName) {
-        const dirname = window.require('path').dirname;
-        return this.joinPath(dirname(window.utools.getPath('userData')), fileName || '');
+        return this.joinPath(this.getPluginPath(), fileName || '');
+    },
+    getPluginPath() {
+        const distSuffix = '/dist/index.html';
+        const { pathname } = window.location;
+        if (pathname.endsWith(distSuffix)) {
+            return decodeURIComponent(pathname.slice(0, -distSuffix.length));
+        }
+        return window.ztools.getPath('userData');
     },
     getWorkDirPath(fileName) {
         return this.joinPath(window.runtime().cwd(), fileName || '');
@@ -72,12 +79,17 @@ const Launcher = {
         });
     },
     fileExists(path, callback) {
-        const fs = window.require.fs;
+        const fs = window.require('fs');
         fs.access(path, fs.constants.F_OK, (err) => callback(!err));
     },
     fileExistsSync(path) {
-        const fs = window.require.fs;
-        return !fs.accessSync(path, fs.constants.F_OK);
+        const fs = window.require('fs');
+        try {
+            fs.accessSync(path);
+            return true;
+        } catch (e) {
+            return false;
+        }
     },
     deleteFile(path, callback) {
         window.require('fs').unlink(path, callback || noop);
@@ -86,13 +98,13 @@ const Launcher = {
         window.require('fs').stat(path, (err, stats) => callback(stats, err));
     },
     mkdir(dir, callback) {
-        const fs = window.require.fs;
+        const fs = window.require('fs');
         const path = window.require('path');
         const stack = [];
 
         const collect = function (dir, stack, callback) {
-            fs.exists(dir, (exists) => {
-                if (exists) {
+            fs.stat(dir, (err) => {
+                if (!err) {
                     return callback();
                 }
 
@@ -129,16 +141,16 @@ const Launcher = {
     },
     loadConfig(name) {
         return new Promise((resolve, reject) => {
-            resolve(window.utools.db.get(name)?.data);
+            resolve(window.ztools.db.get(name)?.data);
         });
     },
     saveConfig(_id, data) {
         return new Promise((resolve) => {
-            const last = window.utools.db.get(_id);
+            const last = window.ztools.db.get(_id);
             if (last) {
-                window.utools.db.put({ _id, data, _rev: last._rev });
+                window.ztools.db.put({ _id, data, _rev: last._rev });
             } else {
-                window.utools.db.put({ _id, data });
+                window.ztools.db.put({ _id, data });
             }
             resolve();
         });
@@ -153,7 +165,7 @@ const Launcher = {
         this.requestExit();
     },
     requestExit() {
-        window.utools.hideMainWindow(true);
+        window.ztools.hideMainWindow(true);
     },
     requestRestart() {
         this.restartPending = true;
@@ -163,22 +175,23 @@ const Launcher = {
         this.restartPending = false;
     },
     setClipboardText(text) {
-        return window.utools.copyText(text);
+        return window.ztools.copyText(text);
     },
     getClipboardText() {
         return window.require('electron').clipboard.readText();
     },
     clearClipboardText() {
-        window.require('electron').clipboard.clear();
-        if (window.runtime().platform === 'linux') {
-            window.require('electron').clipboard.clear('selection');
+        try {
+            window.require('electron').clipboard.clear();
+        } catch (e) {
+            // 清除失败时忽略
         }
     },
     quitOnRealQuitEventIfMinimizeOnQuitIsEnabled() {
         return this.platform() === 'darwin';
     },
     minimizeApp() {
-        window.utools.hideMainWindow();
+        window.ztools.hideMainWindow();
     },
     canDetectOsSleep() {
         return window.runtime().platform !== 'linux';
@@ -189,13 +202,13 @@ const Launcher = {
     getMainWindow() {},
     resolveProxy(url, callback) {},
     hideApp() {
-        window.utools.hideMainWindow();
+        window.ztools.hideMainWindow();
     },
     isAppFocused() {
         return false;
     },
     showMainWindow() {
-        window.utools.showMainWindow();
+        window.ztools.showMainWindow();
     },
     spawn() {
         return null;
@@ -215,7 +228,8 @@ const Launcher = {
         }
     },
     setGlobalShortcuts(appSettings) {
-        this.remoteApp().setGlobalShortcuts(appSettings);
+        // zTools 环境下全局快捷键由 zTools 本身管理
+        // 无需额外处理
     }
 };
 
@@ -233,28 +247,31 @@ if (window.launcherOpenedFile) {
     Launcher.openFile(window.launcherOpenedFile);
     delete window.launcherOpenedFile;
 }
-window.utools.onPluginReady(() => {
+window.ztools.onPluginReady(() => {
     Events.emit('app-ready');
 });
 
 Window.prototype.getHost = () => {
     let host;
-    let url = window.utools.getCurrentBrowserUrl();
-    if (url) {
-        // 处理windows获取BrowserUrl没有http前缀
-        if (!/^http/.test(url)) {
-            url = `http://${url}`;
+    let url;
+    // zTools 没有 getCurrentBrowserUrl API，从剪贴板获取浏览器 URL
+    try {
+        url = window.require('electron').clipboard.readText();
+        if (url && /^https?:\/\//i.test(url)) {
+            host = new URL(url)?.hostname;
+            if (host && /[a-zA-Z]/.test(host)) {
+                host = host?.split('.').slice(-2).join('.');
+            }
         }
-        host = new URL(url)?.hostname;
-        if (host && /[a-zA-Z]/.test(host)) {
-            host = host?.split('.').slice(-2).join('.');
-        }
+    } catch (e) {
+        // 忽略解析错误
     }
     return host;
 };
 
-window.utools.onPluginEnter(({ code, type, payload, optional }) => {
+window.ztools.onPluginEnter(({ code, type, payload }) => {
     const inputEl = document.querySelector('.open__pass-input');
+    const appEl = document.querySelector('.app');
     if (code === 'generate') {
         Launcher.canMini = true;
         const generator = new GeneratorView({
@@ -266,10 +283,14 @@ window.utools.onPluginEnter(({ code, type, payload, optional }) => {
                 transform: 'translate(-50%, -50%)'
             }
         });
-        document.querySelector('.app').style = 'display:none';
+        if (appEl) {
+            appEl.style.display = 'none';
+        }
         generator.render();
         generator.once('remove', () => {
-            document.querySelector('.app').style = '';
+            if (appEl) {
+                appEl.style.display = '';
+            }
         });
         generator.once('result', () => {
             if (Launcher.canMini) {
@@ -280,26 +301,28 @@ window.utools.onPluginEnter(({ code, type, payload, optional }) => {
     }
     Launcher.canMini = false;
     document.body.click();
-    document.querySelector('.app').style = '';
+    if (appEl) {
+        appEl.style.display = '';
+    }
     if (code === 'keepass') {
         // 只有输入框不存在时才激活搜索
         if (inputEl == null) {
-            window.utools.setSubInput((val) => {
+            window.ztools.setSubInput((val) => {
                 if (val) {
-                    document.querySelector('.list__search-field').value = val.text;
-                    Events.emit('add-filter', { text: val.text });
+                    document.querySelector('.list__search-field').value = val;
+                    Events.emit('add-filter', { text: val });
                 }
             }, 'search');
             const host = window.getHost();
             if (host) {
-                window.utools.setSubInputValue(host);
-                window.utools.subInputSelect();
+                window.ztools.setSubInputValue(host);
+                window.ztools.subInputSelect();
             }
         }
     } else if (code === 'fill') {
         Window.prototype.activeApp = '';
-        if (type === 'window') {
-            Window.prototype.activeApp = payload?.app.split('.')[0];
+        if (type === 'over') {
+            Window.prototype.activeApp = payload?.app?.split('.')[0];
         }
         Events.emit('auto-type');
     }

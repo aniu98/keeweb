@@ -3,7 +3,7 @@ const MinDesktopScreenWidth = 800;
 
 const isDesktop = !!(
     (window.process && window.process.versions && window.process.versions.electron) ||
-    window.utools
+    window.ztools
 );
 
 const Features = {

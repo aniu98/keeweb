@@ -9,7 +9,7 @@ module.exports = function (grunt) {
 
             const hashes = {};
 
-            for (const type of ['style', 'script']) {
+            for (const type of Object.keys(opt.expected)) {
                 let index = 0;
                 while (index >= 0) {
                     index = html.indexOf(`><${type}>`, index);

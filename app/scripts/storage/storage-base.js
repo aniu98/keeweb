@@ -98,7 +98,7 @@ class StorageBase {
 
     _httpRequest(config, onLoad) {
         const httpRequest = Features.isDesktop
-            ? window.utools
+            ? window.ztools
                 ? this._httpRequestWeb
                 : this._httpRequestLauncher
             : this._httpRequestWeb;

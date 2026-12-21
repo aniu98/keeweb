@@ -29,7 +29,7 @@ const KdbxwebInit = {
         if (!global.WebAssembly) {
             return Promise.reject('WebAssembly is not supported');
         }
-        if (Features.isDesktop && !window.utools && AppSettingsModel.nativeArgon2) {
+        if (Features.isDesktop && !window.ztools && AppSettingsModel.nativeArgon2) {
             logger.debug('Using native argon2');
             this.runtimeModule = {
                 hash(args) {

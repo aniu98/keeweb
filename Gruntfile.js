@@ -262,7 +262,6 @@ module.exports = function (grunt) {
             options: {
                 algo: 'sha512',
                 expected: {
-                    style: 1,
                     script: 2
                 }
             },

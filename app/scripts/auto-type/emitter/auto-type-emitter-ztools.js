@@ -73,10 +73,10 @@ AutoTypeEmitter.prototype.text = function (text) {
 
 AutoTypeEmitter.prototype.key = function sync(key) {
     if (shiftKeyMap[key]) {
-        window.utools.simulateKeyboardTap(shiftKeyMap[key], 'shift');
+        window.ztools.simulateKeyboardTap(shiftKeyMap[key], 'shift');
         sleep(10);
     } else {
-        window.utools.simulateKeyboardTap(key);
+        window.ztools.simulateKeyboardTap(key);
     }
     this.callback();
 };
@@ -84,7 +84,7 @@ AutoTypeEmitter.prototype.key = function sync(key) {
 AutoTypeEmitter.prototype.copyPaste = function (text) {
     Launcher.setClipboardText(text);
     sleep(200);
-    window.utools.simulateKeyboardTap('v', window.utools.isMacOs() ? 'command' : 'ctrl');
+    window.ztools.simulateKeyboardTap('v', window.ztools.isMacOs() ? 'command' : 'ctrl');
     sleep(200);
     this.callback();
 };

@@ -169,7 +169,10 @@ function config(options) {
                         MiniCssExtractPlugin.loader,
                         { loader: 'css-loader', options: { sourceMap: devMode } },
                         { loader: 'postcss-loader', options: { sourceMap: devMode } },
-                        { loader: 'sass-loader', options: { sourceMap: devMode } },
+                        {
+                            loader: 'sass-loader',
+                            options: { sourceMap: devMode, implementation: require('sass') }
+                        },
                         { loader: 'scss-add-icons-loader' }
                     ]
                 },

@@ -1,5 +1,6 @@
 {
-	"pluginName": "keepass",
+	"name": "keepass",
+	"title": "KeePass 密码管理",
 	"description": "一款开源的密码管理工具",
 	"author": "qinyongliang",
 	"homepage": "https://github.com/qinyongliang/",
@@ -23,7 +24,7 @@
 			"cmds": [
 				"自动填充",
 				{
-					"type": "window",
+					"type": "over",
 					"label": "自动填充"
 				}
 			]

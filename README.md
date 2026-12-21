@@ -1,16 +1,16 @@
-# KeeWeb for utools
+# KeeWeb for ZTools
 
-KeePass是一款开源的密码管理工具。而这是一款基于keeweb的utools密码管理插件。
+KeePass是一款开源的密码管理工具。而这是一款基于keeweb的ZTools密码管理插件。
 
 支持密码分组/图标/标签/markdown备注/附件/历史/回收站/自动过期/TOTP一次性密码/google验证码等。
-支持快速 检索网站/应用程序 密码，拼音搜索，自动填充内容。
+支持快速 检索网站/应用程序 密码，拼音搜索，自动填充内容。
 支持第三方存储：本地/坚果云/webdev/google drive/oneDrive/Dropbox等
 支持快速生成密码
 keepass生态支持手机端app，例如Keepass2Android/minikeepass(IOS)等
 
 【提示】
-如果不想每次打开都需要输入密码，可关闭utools的【隐藏插件后完全退出】
-使用到自动填充时，软件名称请使用utools的【窗口信息】中的应用字段。
+如果不想每次打开都需要输入密码，可关闭ZTools的【隐藏插件后完全退出】
+使用到自动填充时，软件名称请使用ZTools的窗口信息中的应用字段。
 
 
 【高级使用事例】
@@ -18,7 +18,7 @@ keepass生态支持手机端app，例如Keepass2Android/minikeepass(IOS)等
 
 创建一个ssh的密码分组，并将自动键入序列改为
 ssh{SPACE}{USERNAME}@{URL}{ENTER}{DELAY 500}{PASSWORD}{ENTER}
-在此分组下创建一个ssh记录，其中备注设置为：Terminal/(你是用到的远程软件名称，例如putty)
+在此分组下创建一个ssh记录，其中备注设置为：Terminal/(你是用到的远程软件名称，例如putty)
 打开你的Terminal/putty远程工具。激活超级面板，选择自动填充（若有多条记录，需要选择对应的记录）。将自动键入ssh username@url 回车 等待0.5 密码
 
 2. 快捷回复
@@ -29,9 +29,6 @@ ssh{SPACE}{USERNAME}@{URL}{ENTER}{DELAY 500}{PASSWORD}{ENTER}
 打开QQ聊天界面。激活超级面板，选择自动填充，选择对应的快捷回复消息即可
 
 更多高级用法请自行探索
-
-【论坛讨论地址】
-https://yuanliao.info/d/2421
 
 【开源代码】
 https://github.com/qinyongliang/keeweb
