@@ -1,36 +1,27 @@
+import { IoFileCache } from 'storage/io-file-cache';
+
+// zTools 的 LMDB 附件接口对同一 id 只能写入一次（重复写入返回 conflict，
+// 且删除文档不会清理附件），所以缓存复用文件缓存实现，只把结果转成 ArrayBuffer
 const IoZtoolsCache = function (config) {
-    this.basePath = null;
-    this.cacheName = 'file-' + config.cacheName;
+    this.io = new IoFileCache(config);
     this.logger = config.logger;
 };
 
 Object.assign(IoZtoolsCache.prototype, {
     save(id, data, callback) {
-        const file = Buffer.from(data);
-        // 安全删除，兼容 zTools 的 CouchDB 式 API
-        const existing = window.ztools.db.get(id);
-        if (existing) {
-            window.ztools.db.remove(existing);
-        }
-        const res = window.ztools.db.postAttachment(id, file, 'text/plain');
-        this.logger.debug('cache saved', id, res);
-        return callback && callback();
+        this.io.save(id, data, callback);
     },
 
     load(id, callback) {
-        const data = window.ztools.db.getAttachment(id);
-        if (data) {
-            return callback && callback(null, data.buffer);
-        }
-        return callback && callback();
+        this.io.load(id, (err, data) => {
+            if (callback) {
+                callback(err, data ? data.buffer : undefined);
+            }
+        });
     },
 
     remove(id, callback) {
-        const existing = window.ztools.db.get(id);
-        if (existing) {
-            window.ztools.db.remove(existing);
-        }
-        return callback && callback();
+        this.io.remove(id, callback);
     }
 });
 
